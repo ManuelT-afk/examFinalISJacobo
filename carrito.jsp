@@ -39,9 +39,15 @@
                 conexion.close();
                 if ("index".equals(origen)) {
                     if (cat != null && !cat.isEmpty() && !"todas".equals(cat)) {
-                        response.sendRedirect("index.jsp?categoria=" + java.net.URLEncoder.encode(cat, "UTF-8") + "#catalogo");
+                        response.sendRedirect("index.html?categoria=" + java.net.URLEncoder.encode(cat, "UTF-8") + "#catalogo");
                     } else {
-                        response.sendRedirect("index.jsp#catalogo");
+                        response.sendRedirect("index.html#catalogo");
+                    }
+                } else if ("principal".equals(origen)) {
+                    if (cat != null && !cat.isEmpty() && !"todas".equals(cat)) {
+                        response.sendRedirect("principal.jsp?categoria=" + java.net.URLEncoder.encode(cat, "UTF-8") + "#catalogo");
+                    } else {
+                        response.sendRedirect("principal.jsp#catalogo");
                     }
                 } else {
                     response.sendRedirect("carrito.jsp");
@@ -254,7 +260,7 @@
         <h1 class="section-title">Tu Carrito EcoPaso</h1>
         <p class="section-subtitle">Revisa tu selección y confirma tu compra sostenible.</p>
       </div>
-      <a class="btn-secondary" href="index.jsp#catalogo">Seguir comprando</a>
+      <a class="btn-secondary" href="index.html#catalogo">Seguir comprando</a>
     </div>
 
     <% if (errorBD != null) { %>
@@ -274,7 +280,7 @@
       <div class="empty-state">
         <h2>Tu carrito está vacío</h2>
         <p>Explora nuestro catálogo de zapatillas ecológicas y agrega tu par favorito.</p>
-        <a class="btn-cta" href="index.jsp#catalogo">Explorar catálogo</a>
+        <a class="btn-cta" href="index.html#catalogo">Explorar catálogo</a>
       </div>
     <% } else { %>
       <section class="panel-card" aria-label="Resumen de productos en carrito">

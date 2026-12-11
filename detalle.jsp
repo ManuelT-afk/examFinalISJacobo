@@ -80,14 +80,14 @@
       <div class="empty-state">
         <h2>Producto no encontrado</h2>
         <p>La zapatilla que buscas no existe o el enlace no es válido.</p>
-        <a class="btn-cta" href="index.jsp">Volver al catálogo</a>
+        <a class="btn-cta" href="index.html">Volver al catálogo</a>
       </div>
     <% } else {
          boolean agotado = (stock <= 0);
     %>
       <nav class="breadcrumb" aria-label="Ruta de navegación">
-        <a href="index.jsp">Inicio</a> /
-        <a href="index.jsp?categoria=<%= escHtml(catSlug) %>#catalogo"><%= escHtml(catNombre) %></a> /
+        <a href="index.html">Inicio</a> /
+        <a href="index.html?categoria=<%= escHtml(catSlug) %>#catalogo"><%= escHtml(catNombre) %></a> /
         <span><%= escHtml(nombre) %></span>
       </nav>
 
@@ -158,7 +158,7 @@
               <%= agotado ? "Agotado — Sin stock" : "Comprar ahora" %>
             </button>
 
-            <a class="btn-secondary" href="index.jsp#catalogo">Seguir explorando</a>
+            <a class="btn-secondary" href="index.html#catalogo">Seguir explorando</a>
           </form>
         </div>
       </article>

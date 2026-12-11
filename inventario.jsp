@@ -87,7 +87,7 @@
           Modifica el stock de cualquier zapatilla para verificar los tres estados visuales y accesibles (Verde &gt; 5, Amarillo/Naranja 1–5, Rojo = 0).
         </p>
       </div>
-      <a class="btn-secondary" href="index.jsp#catalogo">Ver catálogo</a>
+      <a class="btn-secondary" href="index.html#catalogo">Ver catálogo</a>
     </div>
 
     <% if (errorBD != null) { %>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoPaso | Calzado Deportivo Sostenible</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- RF-01: Encabezado de navegación -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="index.html" aria-label="EcoPaso Inicio">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span>EcoPaso</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="index.html#inicio" class="nav-active">Inicio</a>
+        <a href="index.html#catalogo">Catálogo</a>
+        <a href="index.html#sostenibilidad">Impacto Eco</a>
+        <a href="principal.jsp">Catálogo JSP</a>
+        <a href="inventario.jsp">Inventario</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-link" href="carrito.jsp" aria-label="Ir al carrito de compras">
+          <span>Carrito</span>
+          <span class="cart-count" id="cart-counter">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container" id="alerts-container" aria-live="polite"></div>
+
+    <!-- RF-01: Banner principal destacado (Hero) para el producto estrella -->
+    <section class="hero-section" id="inicio" aria-label="Producto estrella">
+      <div class="container">
+        <div class="hero-card" id="hero-card">
+          <div class="hero-content">
+            <span class="hero-eyebrow" id="hero-eyebrow">Producto Estrella &bull; Edición Naturaleza</span>
+            <h1 id="hero-title">EcoPaso Terra Breeze</h1>
+            <p class="hero-desc" id="hero-desc">Cargando producto destacado desde el inventario JSP + MySQL...</p>
+
+            <div class="hero-meta-row" id="hero-meta"></div>
+
+            <!-- RF-03: Botón principal de compra (envía a carrito.jsp) -->
+            <div class="hero-actions" id="hero-actions"></div>
+          </div>
+
+          <div class="hero-visual-frame">
+            <img id="hero-image" src="img/terra-breeze.jpg" alt="Zapatilla deportiva sostenible EcoPaso Terra Breeze">
+            <div class="hero-visual-caption">
+              <span id="hero-materials">Materiales eco sostenibles</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RF-01: Barra de Categorías y Cuadrícula de Productos Destacados -->
+    <section class="container" id="catalogo" aria-label="Catálogo de productos destacados">
+      <div class="catalog-header">
+        <div>
+          <h2 class="section-title">Catálogo de Zapatillas Sostenibles</h2>
+          <p class="section-subtitle" id="catalog-count">
+            Consultando existencias en tiempo real desde MySQL (JSP)...
+          </p>
+        </div>
+      </div>
+
+      <div class="categories-bar" role="region" aria-label="Filtro por categorías">
+        <div class="category-pills" id="category-pills">
+          <button type="button" class="cat-pill active" data-slug="todas">Todas</button>
+        </div>
+
+        <!-- RF-02 y RF-04: Leyenda inclusiva de estados para usuarios con daltonismo -->
+        <div class="legend-strip" aria-label="Leyenda de disponibilidad">
+          <span class="stock-badge status-available">
+            <span class="stock-icon" aria-hidden="true">&#10003;</span>
+            <span>Disponible</span>
+          </span>
+          <span class="stock-badge status-low">
+            <span class="stock-icon" aria-hidden="true">&#9650;</span>
+            <span>Pocas unidades</span>
+          </span>
+          <span class="stock-badge status-out">
+            <span class="stock-icon" aria-hidden="true">&#10005;</span>
+            <span>Agotado</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </section>
+
+    <!-- Sección informativa de sostenibilidad y accesibilidad -->
+    <section class="impact-section" id="sostenibilidad" aria-label="Compromiso sostenible y accesibilidad">
+      <div class="container">
+        <h2 class="section-title">Diseño Natural y Accesible</h2>
+        <p class="section-subtitle">
+          Cada par de EcoPaso une materiales de bajo impacto ambiental con una experiencia de compra clara para todas las personas.
+        </p>
+        <div class="impact-grid">
+          <div class="impact-card">
+            <h3>Fibras Recicladas y Caucho Natural</h3>
+            <p>Transformamos plásticos recuperados del océano, algodón orgánico certificado y cáñamo en calzado ligero y duradero.</p>
+          </div>
+          <div class="impact-card">
+            <h3>Inclusión Visual Total</h3>
+            <p>Todos los estados de inventario combinan semántica de color, símbolos diferenciados y etiquetas claras ("Disponible", "Pocas unidades" y "Agotado").</p>
+          </div>
+          <div class="impact-card">
+            <h3>Contraste Certificado WCAG AA</h3>
+            <p>Nuestra interfaz respeta una proporción visual 60-30-10 con paleta natural en azul cielo y verde oliva, garantizando lectura cómoda superior a 4.5:1.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>EcoPaso &copy; 2026</strong> — Calzado Deportivo Sostenible | Accesibilidad WCAG AA (&ge; 4.5:1)
+      </div>
+      <div class="footer-links">
+        <a href="index.html#catalogo">Catálogo</a>
+        <a href="principal.jsp">Vista JSP</a>
+        <a href="carrito.jsp">Carrito</a>
+        <a href="inventario.jsp">Gestión de Stock</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      let categoriaActiva = (params.get("categoria") || "todas").toLowerCase();
+
+      function escHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderAlertas(data) {
+        const cont = document.getElementById("alerts-container");
+        let html = "";
+        if (data.error) {
+          html += '<div class="alert-banner alert-danger" role="alert"><span>' + escHtml(data.error) + '</span></div>';
+        }
+        if (data.flashSuccess) {
+          html += '<div class="alert-banner alert-success" role="status"><span>' + escHtml(data.flashSuccess) + '</span><a class="detail-link" href="carrito.jsp">Ver carrito</a></div>';
+        }
+        if (data.flashWarning) {
+          html += '<div class="alert-banner alert-warning" role="status"><span>' + escHtml(data.flashWarning) + '</span></div>';
+        }
+        if (data.flashError) {
+          html += '<div class="alert-banner alert-danger" role="alert"><span>' + escHtml(data.flashError) + '</span></div>';
+        }
+        cont.innerHTML = html;
+      }
+
+      function renderHero(hero) {
+        if (!hero) return;
+        document.getElementById("hero-eyebrow").textContent = "Producto Estrella \u2022 " + hero.categoria;
+        document.getElementById("hero-title").textContent = hero.nombre;
+        document.getElementById("hero-desc").textContent = hero.descripcion;
+        document.getElementById("hero-image").src = hero.imagen;
+        document.getElementById("hero-image").alt = "Zapatilla deportiva sostenible " + hero.nombre;
+        document.getElementById("hero-materials").textContent = "Materiales eco: " + hero.materiales;
+
+        document.getElementById("hero-meta").innerHTML =
+          '<div class="stock-badge ' + escHtml(hero.claseEstado) + '" role="status" aria-label="' + escHtml(hero.descAccesible) + '">' +
+            '<span class="stock-icon" aria-hidden="true">' + hero.iconoEstado + '</span>' +
+            '<span>' + escHtml(hero.etiquetaEstado) + '</span>' +
+          '</div>' +
+          '<span class="hero-price">' + escHtml(hero.precioFormateado) + '</span>';
+
+        document.getElementById("hero-actions").innerHTML =
+          '<form method="post" action="carrito.jsp" class="inline-form">' +
+            '<input type="hidden" name="accion" value="agregar">' +
+            '<input type="hidden" name="id_producto" value="' + hero.id + '">' +
+            '<input type="hidden" name="cantidad" value="1">' +
+            '<input type="hidden" name="origen" value="index">' +
+            '<button type="submit" class="btn-cta"' + (hero.agotado ? ' disabled aria-disabled="true"' : '') + '>' +
+              (hero.agotado ? 'Agotado — Sin stock' : 'Comprar ahora') +
+            '</button>' +
+          '</form>' +
+          '<a class="btn-secondary" href="detalle.jsp?id=' + hero.id + '">Ver ficha técnica</a>';
+      }
+
+      function renderCategorias(categorias, activa) {
+        const cont = document.getElementById("category-pills");
+        let html = '<button type="button" class="cat-pill ' + (activa === "todas" ? "active" : "") + '" data-slug="todas">Todas</button>';
+        categorias.forEach(function (cat) {
+          const isAct = (cat.slug === activa);
+          html += '<button type="button" class="cat-pill ' + (isAct ? "active" : "") + '" data-slug="' + escHtml(cat.slug) + '">' + escHtml(cat.nombre) + '</button>';
+        });
+        cont.innerHTML = html;
+
+        cont.querySelectorAll(".cat-pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            categoriaActiva = btn.getAttribute("data-slug");
+            cargarCatalogo(categoriaActiva, false);
+          });
+        });
+      }
+
+      function renderProductos(productos) {
+        const grid = document.getElementById("catalog-grid");
+        document.getElementById("catalog-count").innerHTML =
+          'Mostrando <strong>' + productos.length + '</strong> modelos diseñados con materiales reciclados y caucho natural.';
+
+        if (!productos.length) {
+          grid.innerHTML =
+            '<div class="empty-state">' +
+              '<h2>No hay productos en esta categoría</h2>' +
+              '<p>Selecciona otra categoría para ver el catálogo disponible.</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = "";
+        productos.forEach(function (prod) {
+          html +=
+            '<article class="product-card">' +
+              '<div class="product-media">' +
+                '<span class="product-cat-tag">' + escHtml(prod.catNombre) + '</span>' +
+                '<a href="detalle.jsp?id=' + prod.id + '">' +
+                  '<img src="' + escHtml(prod.imagen) + '" alt="Zapatilla ' + escHtml(prod.nombre) + '">' +
+                '</a>' +
+              '</div>' +
+              '<div class="product-body">' +
+                '<div>' +
+                  '<div class="stock-badge ' + escHtml(prod.claseEstado) + '" role="status" aria-label="' + escHtml(prod.descAccesible) + '">' +
+                    '<span class="stock-icon" aria-hidden="true">' + prod.iconoEstado + '</span>' +
+                    '<span>' + escHtml(prod.etiquetaEstado) + '</span>' +
+                  '</div>' +
+                  '<h3 class="product-title"><a href="detalle.jsp?id=' + prod.id + '">' + escHtml(prod.nombre) + '</a></h3>' +
+                  '<p class="product-desc">' + escHtml(prod.descripcion) + '</p>' +
+                '</div>' +
+                '<div class="product-footer">' +
+                  '<div class="price-row">' +
+                    '<span class="product-price">' + escHtml(prod.precioFormateado) + '</span>' +
+                    '<a class="detail-link" href="detalle.jsp?id=' + prod.id + '">Ver detalle</a>' +
+                  '</div>' +
+                  '<form method="post" action="carrito.jsp">' +
+                    '<input type="hidden" name="accion" value="agregar">' +
+                    '<input type="hidden" name="id_producto" value="' + prod.id + '">' +
+                    '<input type="hidden" name="cantidad" value="1">' +
+                    '<input type="hidden" name="origen" value="index">' +
+                    '<input type="hidden" name="categoria" value="' + escHtml(categoriaActiva) + '">' +
+                    '<button type="submit" class="btn-cta btn-full"' + (prod.agotado ? ' disabled aria-disabled="true"' : '') + '>' +
+                      (prod.agotado ? 'Agotado — Sin stock' : 'Comprar ahora') +
+                    '</button>' +
+                  '</form>' +
+                '</div>' +
+              '</div>' +
+            '</article>';
+        });
+        grid.innerHTML = html;
+      }
+
+      function cargarCatalogo(slug, consumirFlash) {
+        const url = "apiCatalogo.jsp?categoria=" + encodeURIComponent(slug) + (consumirFlash ? "&consumirFlash=1" : "");
+        fetch(url, { credentials: "same-origin" })
+          .then(function (resp) { return resp.json(); })
+          .then(function (data) {
+            document.getElementById("cart-counter").textContent = data.totalCarrito || 0;
+            if (consumirFlash || data.error) renderAlertas(data);
+            renderHero(data.hero);
+            renderCategorias(data.categorias || [], data.categoriaActiva || slug);
+            renderProductos(data.productos || []);
+          })
+          .catch(function () {
+            renderAlertas({ error: "No fue posible consultar el catálogo en apiCatalogo.jsp." });
+          });
+      }
+
+      cargarCatalogo(categoriaActiva, true);
+    })();
+  </script>
+</body>
+</html>

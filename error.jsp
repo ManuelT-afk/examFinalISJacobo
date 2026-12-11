@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-logo" href="index.jsp">
+      <a class="brand-logo" href="index.html">
         <span class="brand-mark" aria-hidden="true">E</span>
         <span>EcoPaso</span>
       </a>
@@ -21,7 +21,7 @@
     <div class="empty-state">
       <h1>Ocurrió un problema inesperado</h1>
       <p>No fue posible completar la solicitud en este momento. Por favor regresa al inicio del catálogo.</p>
-      <a class="btn-cta" href="index.jsp">Volver a EcoPaso</a>
+      <a class="btn-cta" href="index.html">Volver a EcoPaso</a>
     </div>
   </main>
 

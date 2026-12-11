@@ -10,6 +10,15 @@
                 .replace("'", "&#39;");
     }
 
+    public String escJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n")
+                .replace("\t", "\\t");
+    }
+
     public String formatearPrecio(double precio) {
         NumberFormat nf = NumberFormat.getNumberInstance(new Locale("es", "MX"));
         nf.setMinimumFractionDigits(0);

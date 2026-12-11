@@ -110,7 +110,7 @@
         }
     }
 
-    request.setAttribute("navActual", "todas".equals(catFiltro) ? "inicio" : "catalogo");
+    request.setAttribute("navActual", "catalogo");
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -178,7 +178,7 @@
                 <input type="hidden" name="accion" value="agregar">
                 <input type="hidden" name="id_producto" value="<%= heroId %>">
                 <input type="hidden" name="cantidad" value="1">
-                <input type="hidden" name="origen" value="index">
+                <input type="hidden" name="origen" value="principal">
                 <button type="submit" class="btn-cta" <%= heroAgotado ? "disabled" : "" %>>
                   <%= heroAgotado ? "Agotado — Sin stock" : "Comprar ahora" %>
                 </button>
@@ -211,7 +211,7 @@
 
       <div class="categories-bar" role="region" aria-label="Filtro por categorías">
         <div class="category-pills">
-          <a href="index.jsp#catalogo"
+          <a href="principal.jsp#catalogo"
              class="cat-pill <%= "todas".equals(catFiltro) ? "active" : "" %>">
             Todas
           </a>
@@ -219,7 +219,7 @@
                String slug = cat.get("slug");
                boolean activa = slug.equals(catFiltro);
           %>
-            <a href="index.jsp?categoria=<%= escHtml(slug) %>#catalogo"
+            <a href="principal.jsp?categoria=<%= escHtml(slug) %>#catalogo"
                class="cat-pill <%= activa ? "active" : "" %>">
               <%= escHtml(cat.get("nombre")) %>
             </a>
@@ -247,7 +247,7 @@
         <div class="empty-state">
           <h2>No hay productos en esta categoría</h2>
           <p>Selecciona otra categoría o visualiza todo el catálogo disponible.</p>
-          <a class="btn-cta" href="index.jsp#catalogo">Ver todas las zapatillas</a>
+          <a class="btn-cta" href="principal.jsp#catalogo">Ver todas las zapatillas</a>
         </div>
       <% } else { %>
         <div class="catalog-grid">
@@ -296,7 +296,7 @@
                     <input type="hidden" name="accion" value="agregar">
                     <input type="hidden" name="id_producto" value="<%= idProd %>">
                     <input type="hidden" name="cantidad" value="1">
-                    <input type="hidden" name="origen" value="index">
+                    <input type="hidden" name="origen" value="principal">
                     <input type="hidden" name="categoria" value="<%= escHtml(catFiltro) %>">
                     <button type="submit"
                             class="btn-cta btn-full"

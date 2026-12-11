@@ -5,15 +5,16 @@
 %>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand-logo" href="index.jsp" aria-label="EcoPaso Inicio">
+    <a class="brand-logo" href="index.html" aria-label="EcoPaso Inicio">
       <span class="brand-mark" aria-hidden="true">E</span>
       <span>EcoPaso</span>
     </a>
 
     <nav class="main-nav" aria-label="Navegación principal">
-      <a href="index.jsp#inicio" class="<%= "inicio".equals(navActual) ? "nav-active" : "" %>">Inicio</a>
-      <a href="index.jsp#catalogo" class="<%= "catalogo".equals(navActual) ? "nav-active" : "" %>">Catálogo</a>
-      <a href="index.jsp#sostenibilidad">Impacto Eco</a>
+      <a href="index.html#inicio" class="<%= "inicio".equals(navActual) ? "nav-active" : "" %>">Inicio</a>
+      <a href="index.html#catalogo">Catálogo</a>
+      <a href="index.html#sostenibilidad">Impacto Eco</a>
+      <a href="principal.jsp" class="<%= "catalogo".equals(navActual) ? "nav-active" : "" %>">Catálogo JSP</a>
       <a href="inventario.jsp" class="<%= "inventario".equals(navActual) ? "nav-active" : "" %>">Inventario</a>
     </nav>
 
