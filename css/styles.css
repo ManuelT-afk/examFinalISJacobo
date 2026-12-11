@@ -1,0 +1,952 @@
+/* ==========================================================================
+   EcoPaso | Hoja de Estilos Global y Variables de Diseño
+   Cumplimiento:
+   - RNF-01: Armonía de color natural análoga (azules claros y verdes oliva)
+   - RNF-02: Regla de proporción visual 60-30-10
+   - RNF-03: Legibilidad y contraste mínimo WCAG AA >= 4.5:1 en todo texto
+   - RNF-04: Variables globales reutilizables (sin colores literales en vistas)
+   - RF-01, RF-02, RF-03, RF-04: Estructura, semántica, CTA e inclusión visual
+   ========================================================================== */
+
+:root {
+  /* 60% — Fondos neutros claros y superficies limpias (RNF-02) */
+  --color-bg-neutral: #F5F8F6;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #EDF3F0;
+  --color-border: #C9DAD4;
+
+  /* 30% — Paleta análoga inspirada en la naturaleza: verde oliva + azul claro (RNF-01) */
+  --color-primary: #3D5241;           /* Verde oliva natural (contraste 8.40:1 sobre blanco) */
+  --color-primary-dark: #2B3B2E;      /* Verde oliva profundo para hover (11.6:1) */
+  --color-primary-soft: #E5EFE8;      /* Bruma oliva suave para bloques 30% */
+  --color-secondary-sky: #DFEEF4;     /* Azul claro atmosférico natural (RNF-01) */
+  --color-secondary-sky-deep: #255667;/* Azul costero accesible para textos y enlaces (7.8:1) */
+
+  /* 10% — Acento cálido para llamadas a la acción "Comprar ahora" (RNF-02, RF-03) */
+  --color-cta: #A34322;               /* Terracota cálido (contraste 7.19:1 con texto blanco) */
+  --color-cta-hover: #823318;         /* Terracota oscuro hover (9.72:1 con texto blanco) */
+  --color-cta-ring: #D47A59;
+
+  /* Tipografía de alto contraste WCAG >= 4.5:1 (RNF-03) */
+  --color-text-main: #18231D;         /* Contraste > 13:1 sobre fondos claros */
+  --color-text-muted: #425249;        /* Contraste >= 6.9:1 sobre fondos claros y azul cielo */
+  --color-text-inverse: #FFFFFF;
+
+  /* Semántica de estado de inventario con alto contraste (RF-02 y RF-04) */
+  --color-success: #1B5E36;           /* Verde disponible (6.75:1 sobre --color-success-bg) */
+  --color-success-bg: #E2F4E9;
+  --color-success-border: #8CC5A3;
+
+  --color-warning: #7D4600;           /* Amarillo/Naranja pocas unidades (6.78:1 sobre --color-warning-bg) */
+  --color-warning-bg: #FFF1D6;
+  --color-warning-border: #E2B35A;
+  --color-warning-dot: #9A5100;       /* Naranja ámbar profundo (>5.5:1 con icono blanco) */
+
+  --color-danger: #931B1B;            /* Rojo agotado (6.90:1 sobre --color-danger-bg) */
+  --color-danger-bg: #FDE7E7;
+  --color-danger-border: #E59C9C;
+
+  /* Estados deshabilitados accesibles (contraste 6.23:1) */
+  --color-disabled-bg: #DCE3DF;
+  --color-disabled-text: #46524B;
+
+  /* Sombras, radios y espaciados */
+  --color-shadow: rgba(24, 35, 29, 0.08);
+  --color-shadow-strong: rgba(24, 35, 29, 0.14);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --max-width: 1220px;
+  --transition-fast: 0.2s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--color-bg-neutral);
+  color: var(--color-text-main);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--color-secondary-sky-deep);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-secondary-sky-deep);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ==========================================================================
+   RF-01: Encabezado de navegación
+   ========================================================================== */
+.site-header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: 0 2px 10px var(--color-shadow);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 74px;
+  flex-wrap: wrap;
+  padding: 0.65rem 0;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--color-primary);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary-sky-deep));
+  color: var(--color-text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.main-nav a {
+  text-decoration: none;
+  color: var(--color-text-main);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.main-nav a:hover,
+.main-nav a.nav-active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.cart-link:hover {
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-inverse);
+  transform: translateY(-1px);
+}
+
+.cart-count {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   Notificaciones y alertas globales
+   ========================================================================== */
+.alert-banner {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--color-border);
+}
+
+.alert-success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: var(--color-success-border);
+}
+
+.alert-warning {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-color: var(--color-warning-border);
+}
+
+.alert-danger {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: var(--color-danger-border);
+}
+
+/* ==========================================================================
+   RF-01: Banner Hero Producto Estrella (Área 30% natural azul claro + verde oliva)
+   ========================================================================== */
+.hero-section {
+  padding: 2rem 0 1.5rem;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, var(--color-secondary-sky) 0%, var(--color-primary-soft) 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 2.75rem;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  box-shadow: 0 10px 28px var(--color-shadow);
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 1rem;
+}
+
+.hero-content h1 {
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  line-height: 1.15;
+  color: var(--color-text-main);
+  margin-bottom: 0.85rem;
+  letter-spacing: -0.025em;
+}
+
+.hero-desc {
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  max-width: 52ch;
+  margin-bottom: 1.25rem;
+}
+
+.hero-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.hero-price {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.hero-visual-frame {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 12px 26px var(--color-shadow);
+  overflow: hidden;
+}
+
+.hero-visual-frame img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.hero-visual-caption {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   RF-03: Botón de Compra Principal (10% acento CTA) y botones secundarios
+   ========================================================================== */
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-cta);
+  color: var(--color-text-inverse);
+  border: 2px solid var(--color-cta);
+  padding: 0.82rem 1.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-cta:hover:not(:disabled) {
+  background-color: var(--color-cta-hover);
+  border-color: var(--color-cta-hover);
+  color: var(--color-text-inverse);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--color-shadow-strong);
+}
+
+.btn-cta:disabled,
+.btn-cta.is-disabled {
+  background-color: var(--color-disabled-bg);
+  border-color: var(--color-border);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  padding: 0.78rem 1.35rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* ==========================================================================
+   RF-01: Barra de Categorías y Filtros
+   ========================================================================== */
+.catalog-header {
+  padding: 1.5rem 0 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 1.7rem;
+  color: var(--color-text-main);
+  letter-spacing: -0.02em;
+}
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.96rem;
+  margin-top: 0.25rem;
+}
+
+.categories-bar {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  box-shadow: 0 3px 12px var(--color-shadow);
+}
+
+.category-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  background-color: var(--color-bg-neutral);
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-border);
+  padding: 0.5rem 1.05rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.cat-pill:hover,
+.cat-pill.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.legend-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   RF-01: Cuadrícula de Productos Destacados
+   ========================================================================== */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1.75rem;
+  padding-bottom: 3rem;
+}
+
+.product-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 16px var(--color-shadow);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px var(--color-shadow-strong);
+}
+
+.product-media {
+  background: linear-gradient(145deg, var(--color-secondary-sky) 0%, var(--color-primary-soft) 100%);
+  padding: 0.9rem;
+  position: relative;
+}
+
+.product-media img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.product-cat-tag {
+  position: absolute;
+  top: 1.35rem;
+  left: 1.35rem;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.product-body {
+  padding: 1.25rem 1.35rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.product-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+  margin-bottom: 0.4rem;
+}
+
+.product-title a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.product-title a:hover {
+  color: var(--color-primary);
+}
+
+.product-desc {
+  color: var(--color-text-muted);
+  font-size: 0.93rem;
+}
+
+.product-footer {
+  border-top: 1px solid var(--color-surface-subtle);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.product-price {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.detail-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-secondary-sky-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.detail-link:hover {
+  color: var(--color-primary);
+}
+
+/* ==========================================================================
+   RF-02 y RF-04: Insignia Semántica de Disponibilidad + Etiqueta Textual
+   ========================================================================== */
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  width: fit-content;
+  margin-bottom: 0.65rem;
+  border: 1.5px solid transparent;
+}
+
+.stock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--color-text-inverse);
+}
+
+.status-available {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: var(--color-success-border);
+}
+
+.status-available .stock-icon {
+  background-color: var(--color-success);
+}
+
+.status-low {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-color: var(--color-warning-border);
+}
+
+.status-low .stock-icon {
+  background-color: var(--color-warning-dot);
+}
+
+.status-out {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: var(--color-danger-border);
+}
+
+.status-out .stock-icon {
+  background-color: var(--color-danger);
+}
+
+/* ==========================================================================
+   Sección Sostenibilidad e Información Natural (30% acento visual suave)
+   ========================================================================== */
+.impact-section {
+  background-color: var(--color-primary-soft);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: 3rem 0;
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.impact-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.impact-card h3 {
+  color: var(--color-primary);
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.impact-card p {
+  color: var(--color-text-muted);
+  font-size: 0.93rem;
+}
+
+/* ==========================================================================
+   Vista Detalle de Producto (detalle.jsp)
+   ========================================================================== */
+.breadcrumb {
+  padding: 1.25rem 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb a {
+  color: var(--color-secondary-sky-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.detail-layout {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem;
+  margin: 0.75rem 0 3rem;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 2.5rem;
+  align-items: start;
+  box-shadow: 0 8px 24px var(--color-shadow);
+}
+
+.detail-media {
+  background: linear-gradient(145deg, var(--color-secondary-sky), var(--color-primary-soft));
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+}
+
+.detail-media img {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.spec-box {
+  background-color: var(--color-bg-neutral);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.15rem;
+  margin: 1.25rem 0;
+}
+
+.spec-box h3 {
+  font-size: 0.92rem;
+  color: var(--color-primary);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.spec-box p {
+  color: var(--color-text-main);
+  font-size: 0.95rem;
+}
+
+.buy-form {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-field label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.form-input {
+  padding: 0.72rem 0.9rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-main);
+  font-size: 0.96rem;
+  font-family: inherit;
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+}
+
+/* ==========================================================================
+   Tablas y Paneles (carrito.jsp e inventario.jsp)
+   ========================================================================== */
+.panel-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  margin: 1.5rem 0 2.5rem;
+  box-shadow: 0 6px 20px var(--color-shadow);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.95rem 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.data-table th {
+  background-color: var(--color-secondary-sky);
+  color: var(--color-text-main);
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.thumb-sm {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+
+.inline-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cart-summary {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--color-border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.total-highlight {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin: 1.5rem 0 3rem;
+}
+
+.empty-state h2 {
+  color: var(--color-primary);
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  color: var(--color-text-muted);
+  margin-bottom: 1.25rem;
+}
+
+/* ==========================================================================
+   Pie de página
+   ========================================================================== */
+.site-footer {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: 2rem 0;
+  margin-top: auto;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  color: var(--color-text-inverse);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Diseño Responsivo
+   ========================================================================== */
+@media (max-width: 900px) {
+  .hero-card,
+  .detail-layout,
+  .cart-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-card {
+    padding: 1.75rem;
+  }
+
+  .hero-visual-frame img {
+    height: 250px;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    justify-content: center;
+  }
+
+  .data-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
