@@ -1,5 +1,5 @@
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@include file="conexion.jsp"%>
+<%@include file="datos.jsp"%>
 <%
     String catFiltro = request.getParameter("categoria");
     if (catFiltro == null || catFiltro.trim().isEmpty()) {
@@ -15,100 +15,9 @@
     session.removeAttribute("flashWarning");
     session.removeAttribute("flashError");
 
-    String errorBD = (String) request.getAttribute("errorConexionBD");
-
-    /* Datos del producto estrella (Hero - RF-01) */
-    int heroId = 0;
-    String heroNombre = "";
-    String heroDesc = "";
-    String heroMateriales = "";
-    String heroImagen = "";
-    String heroCategoria = "";
-    double heroPrecio = 0.0;
-    int heroStock = 0;
-    boolean tieneHero = false;
-
-    List<Map<String, String>> categorias = new ArrayList<Map<String, String>>();
-    List<Map<String, Object>> productos = new ArrayList<Map<String, Object>>();
-
-    PreparedStatement psHero = null;
-    ResultSet rsHero = null;
-    PreparedStatement psCat = null;
-    ResultSet rsCat = null;
-    PreparedStatement psProd = null;
-    ResultSet rsProd = null;
-
-    if (conexion != null) {
-        try {
-            /* 1. Consultar producto estrella para el Banner Hero */
-            psHero = conexion.prepareStatement(
-                "SELECT p.id_producto, p.nombre, p.descripcion, p.materiales, p.precio, p.stock, p.imagen, c.nombre AS cat_nombre " +
-                "FROM productos p INNER JOIN categorias c ON p.id_categoria = c.id_categoria " +
-                "WHERE p.es_estrella = 1 ORDER BY p.id_producto ASC LIMIT 1"
-            );
-            rsHero = psHero.executeQuery();
-            if (rsHero.next()) {
-                tieneHero = true;
-                heroId = rsHero.getInt("id_producto");
-                heroNombre = rsHero.getString("nombre");
-                heroDesc = rsHero.getString("descripcion");
-                heroMateriales = rsHero.getString("materiales");
-                heroPrecio = rsHero.getDouble("precio");
-                heroStock = rsHero.getInt("stock");
-                heroImagen = rsHero.getString("imagen");
-                heroCategoria = rsHero.getString("cat_nombre");
-            }
-
-            /* 2. Consultar barra de categorías */
-            psCat = conexion.prepareStatement(
-                "SELECT id_categoria, nombre, slug FROM categorias ORDER BY id_categoria ASC"
-            );
-            rsCat = psCat.executeQuery();
-            while (rsCat.next()) {
-                Map<String, String> c = new HashMap<String, String>();
-                c.put("nombre", rsCat.getString("nombre"));
-                c.put("slug", rsCat.getString("slug"));
-                categorias.add(c);
-            }
-
-            /* 3. Consultar productos destacados (filtrados o todos) */
-            String sqlProd =
-                "SELECT p.id_producto, p.nombre, p.descripcion, p.precio, p.stock, p.imagen, c.nombre AS cat_nombre, c.slug AS cat_slug " +
-                "FROM productos p INNER JOIN categorias c ON p.id_categoria = c.id_categoria ";
-            if (!"todas".equals(catFiltro)) {
-                sqlProd += "WHERE c.slug = ? ";
-            }
-            sqlProd += "ORDER BY p.es_estrella DESC, p.id_producto ASC";
-
-            psProd = conexion.prepareStatement(sqlProd);
-            if (!"todas".equals(catFiltro)) {
-                psProd.setString(1, catFiltro);
-            }
-            rsProd = psProd.executeQuery();
-            while (rsProd.next()) {
-                Map<String, Object> p = new HashMap<String, Object>();
-                p.put("id", Integer.valueOf(rsProd.getInt("id_producto")));
-                p.put("nombre", rsProd.getString("nombre"));
-                p.put("descripcion", rsProd.getString("descripcion"));
-                p.put("precio", Double.valueOf(rsProd.getDouble("precio")));
-                p.put("stock", Integer.valueOf(rsProd.getInt("stock")));
-                p.put("imagen", rsProd.getString("imagen"));
-                p.put("catNombre", rsProd.getString("cat_nombre"));
-                p.put("catSlug", rsProd.getString("cat_slug"));
-                productos.add(p);
-            }
-        } catch (Exception ex) {
-            errorBD = "Error al consultar el catálogo: " + ex.getMessage();
-        } finally {
-            if (rsHero != null) { try { rsHero.close(); } catch (Exception ignored) {} }
-            if (psHero != null) { try { psHero.close(); } catch (Exception ignored) {} }
-            if (rsCat != null) { try { rsCat.close(); } catch (Exception ignored) {} }
-            if (psCat != null) { try { psCat.close(); } catch (Exception ignored) {} }
-            if (rsProd != null) { try { rsProd.close(); } catch (Exception ignored) {} }
-            if (psProd != null) { try { psProd.close(); } catch (Exception ignored) {} }
-            if (conexion != null) { try { conexion.close(); } catch (Exception ignored) {} }
-        }
-    }
+    Map<String, Object> hero = obtenerProductoEstrella(application);
+    List<Map<String, String>> categorias = obtenerCategorias(application);
+    List<Map<String, Object>> productos = filtrarProductosPorCategoria(application, catFiltro);
 
     request.setAttribute("navActual", "catalogo");
 %>
@@ -117,7 +26,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoPaso | Calzado Deportivo Sostenible</title>
+  <title>EcoPaso | Catálogo JSP</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -126,11 +35,6 @@
 
   <main>
     <div class="container">
-      <% if (errorBD != null) { %>
-        <div class="alert-banner alert-danger" role="alert">
-          <span>No se pudo conectar con la base de datos: <%= escHtml(errorBD) %></span>
-        </div>
-      <% } %>
       <% if (msgOk != null) { %>
         <div class="alert-banner alert-success" role="status">
           <span><%= escHtml(msgOk) %></span>
@@ -150,7 +54,15 @@
     </div>
 
     <!-- RF-01: Banner principal destacado (Hero) para el producto estrella -->
-    <% if (tieneHero) {
+    <% if (hero != null) {
+         int heroId = ((Integer) hero.get("id")).intValue();
+         String heroNombre = (String) hero.get("nombre");
+         String heroDesc = (String) hero.get("descripcion");
+         String heroMateriales = (String) hero.get("materiales");
+         String heroImagen = (String) hero.get("imagen");
+         String heroCategoria = (String) hero.get("catNombre");
+         double heroPrecio = ((Double) hero.get("precio")).doubleValue();
+         int heroStock = ((Integer) hero.get("stock")).intValue();
          boolean heroAgotado = (heroStock <= 0);
     %>
     <section class="hero-section" id="inicio" aria-label="Producto estrella">
@@ -312,7 +224,6 @@
       <% } %>
     </section>
 
-    <!-- Sección informativa de sostenibilidad y accesibilidad -->
     <section class="impact-section" id="sostenibilidad" aria-label="Compromiso sostenible y accesibilidad">
       <div class="container">
         <h2 class="section-title">Diseño Natural y Accesible</h2>
@@ -339,4 +250,3 @@
 
 </body>
 </html>
-

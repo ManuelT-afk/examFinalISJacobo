@@ -1,30 +1,30 @@
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@include file="conexion.jsp"%>
+<%@include file="datos.jsp"%>
 <%
-    String errorBD = (String) request.getAttribute("errorConexionBD");
-
-    if ("POST".equalsIgnoreCase(request.getMethod()) && conexion != null) {
+    if ("POST".equalsIgnoreCase(request.getMethod())) {
         try {
-            int idProd = Integer.parseInt(request.getParameter("id_producto"));
-            int nuevoStock = Math.max(0, Integer.parseInt(request.getParameter("stock")));
-
-            PreparedStatement psUpd = conexion.prepareStatement(
-                "UPDATE productos SET stock = ? WHERE id_producto = ?"
-            );
-            psUpd.setInt(1, nuevoStock);
-            psUpd.setInt(2, idProd);
-            psUpd.executeUpdate();
-            psUpd.close();
-
-            session.setAttribute("flashSuccess",
-                "Stock actualizado a " + nuevoStock + " unidades (" + obtenerEtiquetaEstado(nuevoStock) + ")."
-            );
-            conexion.close();
+            String accion = request.getParameter("accion");
+            if ("restablecer".equals(accion)) {
+                restablecerInventario(application);
+                session.setAttribute("flashSuccess", "Inventario restablecido a los valores iniciales.");
+            } else {
+                int idProd = Integer.parseInt(request.getParameter("id_producto"));
+                int nuevoStock = Math.max(0, Integer.parseInt(request.getParameter("stock")));
+                synchronized (application) {
+                    Map<String, Object> prod = buscarProductoPorId(application, idProd);
+                    if (prod != null) {
+                        prod.put("stock", Integer.valueOf(nuevoStock));
+                        session.setAttribute("flashSuccess",
+                            "Stock de \"" + prod.get("nombre") + "\" actualizado a " + nuevoStock +
+                            " unidades (" + obtenerEtiquetaEstado(nuevoStock) + ")."
+                        );
+                    }
+                }
+            }
             response.sendRedirect("inventario.jsp");
             return;
         } catch (Exception ex) {
             session.setAttribute("flashError", "No se pudo actualizar el inventario: " + ex.getMessage());
-            try { conexion.close(); } catch (Exception ignored) {}
             response.sendRedirect("inventario.jsp");
             return;
         }
@@ -35,36 +35,7 @@
     session.removeAttribute("flashSuccess");
     session.removeAttribute("flashError");
 
-    List<Map<String, Object>> productos = new ArrayList<Map<String, Object>>();
-    if (conexion != null) {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        try {
-            ps = conexion.prepareStatement(
-                "SELECT p.id_producto, p.nombre, p.precio, p.stock, p.imagen, c.nombre AS cat_nombre " +
-                "FROM productos p INNER JOIN categorias c ON p.id_categoria = c.id_categoria " +
-                "ORDER BY p.id_producto ASC"
-            );
-            rs = ps.executeQuery();
-            while (rs.next()) {
-                Map<String, Object> p = new HashMap<String, Object>();
-                p.put("id", Integer.valueOf(rs.getInt("id_producto")));
-                p.put("nombre", rs.getString("nombre"));
-                p.put("precio", Double.valueOf(rs.getDouble("precio")));
-                p.put("stock", Integer.valueOf(rs.getInt("stock")));
-                p.put("imagen", rs.getString("imagen"));
-                p.put("catNombre", rs.getString("cat_nombre"));
-                productos.add(p);
-            }
-        } catch (Exception ex) {
-            errorBD = "Error al consultar inventario: " + ex.getMessage();
-        } finally {
-            if (rs != null) { try { rs.close(); } catch (Exception ignored) {} }
-            if (ps != null) { try { ps.close(); } catch (Exception ignored) {} }
-            try { conexion.close(); } catch (Exception ignored) {}
-        }
-    }
-
+    List<Map<String, Object>> productos = obtenerProductos(application);
     request.setAttribute("navActual", "inventario");
 %>
 <!DOCTYPE html>
@@ -87,12 +58,15 @@
           Modifica el stock de cualquier zapatilla para verificar los tres estados visuales y accesibles (Verde &gt; 5, Amarillo/Naranja 1–5, Rojo = 0).
         </p>
       </div>
-      <a class="btn-secondary" href="index.html#catalogo">Ver catálogo</a>
+      <div class="inline-form">
+        <form method="post" action="inventario.jsp">
+          <input type="hidden" name="accion" value="restablecer">
+          <button type="submit" class="btn-secondary">Restablecer stock inicial</button>
+        </form>
+        <a class="btn-secondary" href="index.html#catalogo">Ver catálogo</a>
+      </div>
     </div>
 
-    <% if (errorBD != null) { %>
-      <div class="alert-banner alert-danger" role="alert"><span><%= escHtml(errorBD) %></span></div>
-    <% } %>
     <% if (msgOk != null) { %>
       <div class="alert-banner alert-success" role="status"><span><%= escHtml(msgOk) %></span></div>
     <% } %>
@@ -165,4 +139,3 @@
 
 </body>
 </html>
-

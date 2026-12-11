@@ -1,25 +1,20 @@
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@include file="conexion.jsp"%>
+<%@include file="datos.jsp"%>
 <%
     Map<Integer, Integer> carrito = obtenerCarrito(session);
     String accion = request.getParameter("accion");
-    String errorBD = (String) request.getAttribute("errorConexionBD");
 
-    if ("POST".equalsIgnoreCase(request.getMethod()) && accion != null && conexion != null) {
+    if ("POST".equalsIgnoreCase(request.getMethod()) && accion != null) {
         try {
             if ("agregar".equals(accion)) {
                 int idProd = Integer.parseInt(request.getParameter("id_producto"));
                 int cant = 1;
                 try { cant = Math.max(1, Integer.parseInt(request.getParameter("cantidad"))); } catch (Exception ignored) {}
 
-                PreparedStatement psCheck = conexion.prepareStatement(
-                    "SELECT nombre, stock FROM productos WHERE id_producto = ?"
-                );
-                psCheck.setInt(1, idProd);
-                ResultSet rsCheck = psCheck.executeQuery();
-                if (rsCheck.next()) {
-                    String nom = rsCheck.getString("nombre");
-                    int stockDisp = rsCheck.getInt("stock");
+                Map<String, Object> prod = buscarProductoPorId(application, idProd);
+                if (prod != null) {
+                    String nom = (String) prod.get("nombre");
+                    int stockDisp = ((Integer) prod.get("stock")).intValue();
                     int actualEnCarrito = carrito.containsKey(idProd) ? carrito.get(idProd) : 0;
                     if (stockDisp <= 0) {
                         session.setAttribute("flashError", "El producto \"" + nom + "\" está agotado.");
@@ -31,12 +26,9 @@
                         session.setAttribute("flashSuccess", "\"" + nom + "\" se agregó a tu carrito EcoPaso.");
                     }
                 }
-                rsCheck.close();
-                psCheck.close();
 
                 String origen = request.getParameter("origen");
                 String cat = request.getParameter("categoria");
-                conexion.close();
                 if ("index".equals(origen)) {
                     if (cat != null && !cat.isEmpty() && !"todas".equals(cat)) {
                         response.sendRedirect("index.html?categoria=" + java.net.URLEncoder.encode(cat, "UTF-8") + "#catalogo");
@@ -60,12 +52,10 @@
                     carrito.remove(idProd);
                     session.setAttribute("flashSuccess", "Producto eliminado del carrito.");
                 } else {
-                    PreparedStatement psCheck = conexion.prepareStatement("SELECT stock, nombre FROM productos WHERE id_producto = ?");
-                    psCheck.setInt(1, idProd);
-                    ResultSet rsCheck = psCheck.executeQuery();
-                    if (rsCheck.next()) {
-                        int stockDisp = rsCheck.getInt("stock");
-                        String nom = rsCheck.getString("nombre");
+                    Map<String, Object> prod = buscarProductoPorId(application, idProd);
+                    if (prod != null) {
+                        int stockDisp = ((Integer) prod.get("stock")).intValue();
+                        String nom = (String) prod.get("nombre");
                         if (stockDisp <= 0) {
                             carrito.remove(idProd);
                             session.setAttribute("flashError", "\"" + nom + "\" se agotó y fue retirado del carrito.");
@@ -77,23 +67,18 @@
                             session.setAttribute("flashSuccess", "Cantidad actualizada correctamente.");
                         }
                     }
-                    rsCheck.close();
-                    psCheck.close();
                 }
-                conexion.close();
                 response.sendRedirect("carrito.jsp");
                 return;
             } else if ("eliminar".equals(accion)) {
                 int idProd = Integer.parseInt(request.getParameter("id_producto"));
                 carrito.remove(idProd);
                 session.setAttribute("flashSuccess", "Producto eliminado del carrito.");
-                conexion.close();
                 response.sendRedirect("carrito.jsp");
                 return;
             } else if ("vaciar".equals(accion)) {
                 carrito.clear();
                 session.setAttribute("flashSuccess", "Se vació tu carrito de compras.");
-                conexion.close();
                 response.sendRedirect("carrito.jsp");
                 return;
             } else if ("confirmar".equals(accion)) {
@@ -102,93 +87,55 @@
                 if (clienteNombre == null || clienteNombre.trim().isEmpty() ||
                     clienteCorreo == null || clienteCorreo.trim().isEmpty()) {
                     session.setAttribute("flashError", "Por favor ingresa tu nombre y correo electrónico para completar la compra.");
-                    conexion.close();
                     response.sendRedirect("carrito.jsp");
                     return;
                 }
                 if (carrito.isEmpty()) {
                     session.setAttribute("flashWarning", "Tu carrito está vacío.");
-                    conexion.close();
                     response.sendRedirect("carrito.jsp");
                     return;
                 }
 
-                conexion.setAutoCommit(false);
-                try {
+                synchronized (application) {
                     double totalPedido = 0.0;
-                    StringBuilder resumen = new StringBuilder();
-
                     for (Map.Entry<Integer, Integer> entry : carrito.entrySet()) {
-                        int idProd = entry.getKey();
-                        int qty = entry.getValue();
-
-                        PreparedStatement psLock = conexion.prepareStatement(
-                            "SELECT nombre, precio, stock FROM productos WHERE id_producto = ? FOR UPDATE"
-                        );
-                        psLock.setInt(1, idProd);
-                        ResultSet rsLock = psLock.executeQuery();
-                        if (!rsLock.next()) {
-                            rsLock.close();
-                            psLock.close();
-                            throw new Exception("Uno de los productos ya no existe.");
+                        Map<String, Object> prod = buscarProductoPorId(application, entry.getKey());
+                        if (prod == null) {
+                            session.setAttribute("flashError", "Uno de los productos ya no existe.");
+                            response.sendRedirect("carrito.jsp");
+                            return;
                         }
-                        String nom = rsLock.getString("nombre");
-                        double precioUnit = rsLock.getDouble("precio");
-                        int stockActual = rsLock.getInt("stock");
-                        rsLock.close();
-                        psLock.close();
-
-                        if (qty > stockActual) {
-                            throw new Exception("Stock insuficiente para \"" + nom + "\" (disponibles: " + stockActual + ").");
+                        int stockActual = ((Integer) prod.get("stock")).intValue();
+                        if (entry.getValue() > stockActual) {
+                            session.setAttribute("flashError", "Stock insuficiente para \"" + prod.get("nombre") + "\" (disponibles: " + stockActual + ").");
+                            response.sendRedirect("carrito.jsp");
+                            return;
                         }
-
-                        PreparedStatement psUpd = conexion.prepareStatement(
-                            "UPDATE productos SET stock = stock - ? WHERE id_producto = ?"
-                        );
-                        psUpd.setInt(1, qty);
-                        psUpd.setInt(2, idProd);
-                        psUpd.executeUpdate();
-                        psUpd.close();
-
-                        totalPedido += precioUnit * qty;
-                        if (resumen.length() > 0) resumen.append(" | ");
-                        resumen.append(nom).append(" x").append(qty);
                     }
 
-                    PreparedStatement psIns = conexion.prepareStatement(
-                        "INSERT INTO pedidos (cliente_nombre, cliente_correo, total, detalle_productos) VALUES (?, ?, ?, ?)",
-                        Statement.RETURN_GENERATED_KEYS
-                    );
-                    psIns.setString(1, clienteNombre.trim());
-                    psIns.setString(2, clienteCorreo.trim());
-                    psIns.setDouble(3, totalPedido);
-                    psIns.setString(4, resumen.toString());
-                    psIns.executeUpdate();
-                    ResultSet rsKey = psIns.getGeneratedKeys();
-                    int idPedido = 0;
-                    if (rsKey.next()) idPedido = rsKey.getInt(1);
-                    rsKey.close();
-                    psIns.close();
+                    for (Map.Entry<Integer, Integer> entry : carrito.entrySet()) {
+                        Map<String, Object> prod = buscarProductoPorId(application, entry.getKey());
+                        int stockActual = ((Integer) prod.get("stock")).intValue();
+                        double precioUnit = ((Double) prod.get("precio")).doubleValue();
+                        prod.put("stock", Integer.valueOf(stockActual - entry.getValue()));
+                        totalPedido += precioUnit * entry.getValue();
+                    }
 
-                    conexion.commit();
+                    Integer seq = (Integer) application.getAttribute("ecopasoSeqPedido");
+                    int idPedido = (seq == null ? 1001 : seq.intValue() + 1);
+                    application.setAttribute("ecopasoSeqPedido", Integer.valueOf(idPedido));
+
                     carrito.clear();
                     session.setAttribute("flashSuccess",
-                        "Compra confirmada (#" + idPedido + ") por " + formatearPrecio(totalPedido) +
-                        ". El inventario se actualizó en tiempo real."
+                        "Compra confirmada (#" + idPedido + ") para " + clienteNombre.trim() + " por " +
+                        formatearPrecio(totalPedido) + ". El inventario se actualizó en tiempo real."
                     );
-                } catch (Exception txEx) {
-                    conexion.rollback();
-                    session.setAttribute("flashError", "No se pudo completar la compra: " + txEx.getMessage());
-                } finally {
-                    conexion.setAutoCommit(true);
                 }
-                conexion.close();
                 response.sendRedirect("carrito.jsp");
                 return;
             }
         } catch (Exception ex) {
-            session.setAttribute("flashError", "Error al procesar la acción del carrito: " + ex.getMessage());
-            if (conexion != null) { try { conexion.close(); } catch (Exception ignored) {} }
+            session.setAttribute("flashError", "Error al procesar el carrito: " + ex.getMessage());
             response.sendRedirect("carrito.jsp");
             return;
         }
@@ -204,39 +151,23 @@
     List<Map<String, Object>> itemsCarrito = new ArrayList<Map<String, Object>>();
     double granTotal = 0.0;
 
-    if (conexion != null) {
-        try {
-            if (!carrito.isEmpty()) {
-                PreparedStatement psItem = conexion.prepareStatement(
-                    "SELECT id_producto, nombre, precio, stock, imagen FROM productos WHERE id_producto = ?"
-                );
-                for (Map.Entry<Integer, Integer> entry : carrito.entrySet()) {
-                    psItem.setInt(1, entry.getKey());
-                    ResultSet rsItem = psItem.executeQuery();
-                    if (rsItem.next()) {
-                        int qty = entry.getValue();
-                        double precio = rsItem.getDouble("precio");
-                        double subtotal = precio * qty;
-                        granTotal += subtotal;
+    for (Map.Entry<Integer, Integer> entry : carrito.entrySet()) {
+        Map<String, Object> prod = buscarProductoPorId(application, entry.getKey());
+        if (prod != null) {
+            int qty = entry.getValue();
+            double precio = ((Double) prod.get("precio")).doubleValue();
+            double subtotal = precio * qty;
+            granTotal += subtotal;
 
-                        Map<String, Object> row = new HashMap<String, Object>();
-                        row.put("id", Integer.valueOf(rsItem.getInt("id_producto")));
-                        row.put("nombre", rsItem.getString("nombre"));
-                        row.put("precio", Double.valueOf(precio));
-                        row.put("stock", Integer.valueOf(rsItem.getInt("stock")));
-                        row.put("imagen", rsItem.getString("imagen"));
-                        row.put("cantidad", Integer.valueOf(qty));
-                        row.put("subtotal", Double.valueOf(subtotal));
-                        itemsCarrito.add(row);
-                    }
-                    rsItem.close();
-                }
-                psItem.close();
-            }
-        } catch (Exception ex) {
-            errorBD = "Error al consultar el carrito: " + ex.getMessage();
-        } finally {
-            try { conexion.close(); } catch (Exception ignored) {}
+            Map<String, Object> row = new HashMap<String, Object>();
+            row.put("id", prod.get("id"));
+            row.put("nombre", prod.get("nombre"));
+            row.put("precio", prod.get("precio"));
+            row.put("stock", prod.get("stock"));
+            row.put("imagen", prod.get("imagen"));
+            row.put("cantidad", Integer.valueOf(qty));
+            row.put("subtotal", Double.valueOf(subtotal));
+            itemsCarrito.add(row);
         }
     }
 
@@ -263,9 +194,6 @@
       <a class="btn-secondary" href="index.html#catalogo">Seguir comprando</a>
     </div>
 
-    <% if (errorBD != null) { %>
-      <div class="alert-banner alert-danger" role="alert"><span><%= escHtml(errorBD) %></span></div>
-    <% } %>
     <% if (msgOk != null) { %>
       <div class="alert-banner alert-success" role="status"><span><%= escHtml(msgOk) %></span></div>
     <% } %>
@@ -353,7 +281,7 @@
           <div>
             <p class="section-subtitle">Total a pagar</p>
             <p class="total-highlight"><%= escHtml(formatearPrecio(granTotal)) %></p>
-            <p class="product-desc">Al confirmar, el inventario de cada zapatilla se actualiza automáticamente en MySQL.</p>
+            <p class="product-desc">Al confirmar, el inventario de cada zapatilla se actualiza automáticamente en la aplicación JSP.</p>
             <form method="post" action="carrito.jsp" class="buy-form">
               <input type="hidden" name="accion" value="vaciar">
               <button type="submit" class="btn-secondary">Vaciar carrito</button>
@@ -384,4 +312,3 @@
 
 </body>
 </html>
-
